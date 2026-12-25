@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <radialGradient id="hoodGlow" cx="50%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="55%" stop-color="#cfcfcf" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="rimLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="50%" stop-color="#e5e5e5" />
+      <stop offset="100%" stop-color="#9a9a9a" />
+    </linearGradient>
+    <linearGradient id="faceLight" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#d4d4d4" />
+      <stop offset="55%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#8a8a8a" />
+    </linearGradient>
+    <linearGradient id="jacketGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e8e8e8" />
+      <stop offset="45%" stop-color="#9e9e9e" />
+      <stop offset="100%" stop-color="#3c3c3c" />
+    </linearGradient>
+  </defs>
+
+  <!-- Pure black background -->
+  <rect width="800" height="800" fill="#000000" />
+
+  <!-- Outer Hood Rim & Crown -->
+  <path
+    d="M398 58
+       C310 66, 232 152, 198 272
+       C174 358, 168 432, 182 496
+       L236 520
+       C224 446, 232 350, 260 264
+       C288 178, 336 122, 400 116
+       C464 122, 514 176, 542 264
+       C570 350, 578 446, 566 520
+       L618 496
+       C632 432, 626 358, 602 272
+       C568 152, 490 66, 398 58 Z"
+    fill="url(#rimLight)"
+  />
+
+  <!-- Secondary Hood Inner Folds -->
+  <path
+    d="M398 92
+       C332 98, 274 166, 246 258
+       C224 330, 218 408, 228 476
+       L262 464
+       C254 398, 262 328, 286 260
+       C310 192, 348 144, 400 140
+       C452 144, 490 192, 514 260
+       C538 328, 546 398, 538 464
+       L572 476
+       C582 408, 576 330, 554 258
+       C526 166, 468 98, 398 92 Z"
+    fill="#8c8c8c"
+    opacity="0.72"
+  />
+
+  <!-- Hood Inner Shadow Cavity -->
+  <ellipse cx="400" cy="312" rx="146" ry="166" fill="#090909" />
+
+  <!-- Stylized Anime Hair Tufts Falling Under Hood -->
+  <g fill="#f4f4f4">
+    <path d="M392 144 L344 214 L378 194 L322 266 L372 232 L352 288 L404 230 L400 146 Z" />
+    <path d="M402 146 L448 214 L424 196 L474 268 L428 232 L456 292 L404 236 Z" fill="#dcdcdc" />
+    <path d="M352 162 L292 240 L330 222 L286 294 L336 258 L354 186 Z" fill="#cccccc" />
+    <path d="M446 162 L506 242 L468 224 L510 296 L464 258 L444 188 Z" fill="#b8b8b8" />
+    <!-- Extra fine strands -->
+    <path d="M318 228 L272 308 L302 282 L288 334 L326 278 Z" fill="#9a9a9a" />
+    <path d="M482 228 L526 306 L496 282 L512 336 L474 278 Z" fill="#888888" />
+  </g>
+
+  <!-- Face / Jawline Chiaroscuro -->
+  <path
+    d="M322 306
+       C324 374, 354 428, 400 452
+       C446 428, 476 374, 478 306
+       C452 318, 428 322, 400 322
+       C372 322, 348 318, 322 306 Z"
+    fill="url(#faceLight)"
+    opacity="0.92"
+  />
+
+  <!-- Dramatic Shadow Across Upper Eyes -->
+  <path d="M314 294 Q400 326 486 294 L478 352 Q400 332 322 352 Z" fill="#0a0a0a" opacity="0.88" />
+
+  <!-- Glowing Intense Eyes -->
+  <g fill="#ffffff">
+    <path d="M342 328 Q362 318 380 330 Q362 338 342 328 Z" />
+    <path d="M420 330 Q438 318 458 328 Q438 338 420 330 Z" />
+  </g>
+
+  <!-- Nose Bridge & Chin Highlight -->
+  <path d="M398 342 L392 382 L404 384 Z" fill="#ffffff" />
+  <path d="M376 410 Q400 420 424 410" stroke="#181818" stroke-width="5" fill="none" stroke-linecap="round" />
+
+  <!-- Neck & Collar -->
+  <path d="M362 442 L354 548 L446 548 L438 442 Q400 468 362 442 Z" fill="#b8b8b8" />
+  <path d="M376 456 L372 548 L428 548 L424 456 Q400 478 376 456 Z" fill="#ffffff" opacity="0.7" />
+
+  <!-- Jacket Shoulders & Torso -->
+  <path
+    d="M210 518
+       C168 534, 134 574, 114 646
+       L88 764
+       L712 764
+       L686 646
+       C666 574, 632 534, 590 518
+       L486 492
+       L400 562
+       L314 492 Z"
+    fill="url(#jacketGrad)"
+  />
+
+  <!-- Jacket Deep Inner Shadow & Lapel Cuts -->
+  <path d="M236 534 L168 756 L336 756 L342 540 Z" fill="#181818" opacity="0.65" />
+  <path d="M564 534 L632 756 L464 756 L458 540 Z" fill="#181818" opacity="0.65" />
+
+  <!-- High-Contrast Jacket Lapels & Center Zipper Line -->
+  <path d="M312 490 L368 574 L350 756 L390 756 L392 556 Z" fill="#ffffff" />
+  <path d="M488 490 L432 574 L450 756 L410 756 L408 556 Z" fill="#e0e0e0" />
+  <rect x="396" y="558" width="8" height="202" fill="#000000" />
+
+  <!-- Crisp Shoulder Seam Highlights -->
+  <path d="M132 630 C166 566, 214 540, 294 522" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round" />
+  <path d="M668 630 C634 566, 586 540, 506 522" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round" />
+
+  <!-- Chest Pocket Outlines (matching the v0 template jacket aesthetic) -->
+  <g stroke="#ffffff" stroke-width="8" fill="#121212">
+    <rect x="218" y="652" width="114" height="92" rx="6" />
+    <path d="M218 676 L275 696 L332 676" fill="none" />
+    <rect x="468" y="652" width="114" height="92" rx="6" />
+    <path d="M468 676 L525 696 L582 676" fill="none" />
+  </g>
+
+  <!-- Subtle Jacket Structural Grid Lines -->
+  <g stroke="#d4d4d4" stroke-width="4" opacity="0.55">
+    <line x1="176" y1="604" x2="342" y2="604" />
+    <line x1="458" y1="604" x2="624" y2="604" />
+    <line x1="158" y1="636" x2="344" y2="636" />
+    <line x1="456" y1="636" x2="642" y2="636" />
+  </g>
+</svg>
