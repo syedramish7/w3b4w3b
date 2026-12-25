@@ -7,6 +7,7 @@ import {
   Code2,
   Eye,
   History,
+  MessageSquare,
   Pencil,
   Plus,
   Rocket,
@@ -48,6 +49,7 @@ export function StudioApp() {
   const [versions, setVersions] = useState<VersionSnapshot[]>([INITIAL_VERSION]);
   const [activeVersionId, setActiveVersionId] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<'preview' | 'code'>('preview');
+  const [mobilePane, setMobilePane] = useState<'chat' | 'preview' | 'code'>('chat');
   const [activeFile, setActiveFile] = useState<string>('/App.tsx');
   const [model, setModel] = useState<string>('gemini-3.5-flash-lite');
   const mounted = useSyncExternalStore(
@@ -361,16 +363,16 @@ export function StudioApp() {
   }
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-black text-zinc-100 overflow-hidden">
-      {/* Top Navbar (Vercel v0 aesthetic) */}
-      <header className="h-12 shrink-0 flex items-center justify-between px-4 border-b border-zinc-800/90 bg-black">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
+    <div className="h-dvh w-full flex flex-col bg-black text-zinc-100 overflow-hidden">
+      {/* Top Navbar (Responsive across Mobile, Tablet, Desktop) */}
+      <header className="min-h-12 shrink-0 flex items-center justify-between gap-2 px-2.5 sm:px-4 py-1.5 border-b border-zinc-800/90 bg-black">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setWorkspaceOpen(false)}
               title="Back to Web 4 Web home"
-              className="w-6 h-6 rounded-md bg-white hover:bg-zinc-200 text-black font-bold text-xs flex items-center justify-center tracking-tighter transition-colors"
+              className="w-7 h-7 sm:w-6 sm:h-6 rounded-md bg-white hover:bg-zinc-200 text-black font-bold text-xs flex items-center justify-center tracking-tighter transition-colors shrink-0"
             >
               {brandMark}
             </button>
@@ -384,39 +386,40 @@ export function StudioApp() {
                   if (e.key === 'Enter') saveBrandName(e.currentTarget.value);
                   if (e.key === 'Escape') setEditingBrand(false);
                 }}
-                className="w-36 rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-xs font-semibold text-white focus:outline-none"
+                className="w-28 sm:w-36 rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-xs font-semibold text-white focus:outline-none"
               />
             ) : (
               <button
                 type="button"
                 onClick={() => setEditingBrand(true)}
                 title="Click to rename your app"
-                className="group inline-flex items-center gap-1.5 text-sm font-semibold tracking-tight text-white hover:text-zinc-300"
+                className="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold tracking-tight text-white hover:text-zinc-300 truncate max-w-[110px] sm:max-w-none"
               >
-                <span>{brandName}</span>
-                <Pencil className="w-3 h-3 text-zinc-600 group-hover:text-zinc-400" />
+                <span className="truncate">{brandName}</span>
+                <Pencil className="hidden sm:inline w-3 h-3 text-zinc-600 group-hover:text-zinc-400 shrink-0" />
               </button>
             )}
           </div>
 
-          <span className="text-zinc-700">/</span>
+          <span className="hidden md:inline text-zinc-700">/</span>
 
           <select
             value={model}
             onChange={(e) => setModel(e.target.value)}
             aria-label="Gemini model"
-            className="rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-300 focus:outline-none focus:border-zinc-600"
+            className="hidden sm:block max-w-[155px] md:max-w-none rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-300 focus:outline-none focus:border-zinc-600"
           >
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Free Tier Best)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Free Best)</option>
             <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
             <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
             <option value="gemini-flash-lite-latest">gemini-flash-lite-latest</option>
-            <option value="gemini-3.5-flash">gemini-3.5-flash (20/day free limit)</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash (20/day free)</option>
           </select>
         </div>
 
+        {/* Desktop Preview | Code Switcher */}
         {workspaceOpen && (
-          <div className="flex items-center gap-0.5 rounded-lg bg-zinc-950 p-0.5 border border-zinc-800">
+          <div className="hidden lg:flex items-center gap-0.5 rounded-lg bg-zinc-950 p-0.5 border border-zinc-800">
             <button
               type="button"
               onClick={() => setActiveTab('preview')}
@@ -444,11 +447,11 @@ export function StudioApp() {
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {workspaceOpen && (
             <>
-              <div className="flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1">
-                <History className="w-3.5 h-3.5 text-zinc-500" />
+              <div className="flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 px-1.5 sm:px-2 py-1">
+                <History className="hidden sm:inline w-3.5 h-3.5 text-zinc-500" />
                 <select
                   value={activeVersionId}
                   onChange={(e) => handleSelectVersion(Number(e.target.value))}
@@ -466,28 +469,63 @@ export function StudioApp() {
               <button
                 type="button"
                 onClick={handleNewChat}
-                className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 hover:bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300 transition-colors"
+                title="New project"
+                className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-950 hover:bg-zinc-900 px-2 sm:px-2.5 py-1.5 text-xs text-zinc-300 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                New
+                <span className="hidden sm:inline">New</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setDeployOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-md bg-white hover:bg-zinc-200 px-3 py-1.5 text-xs font-semibold text-black transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-md bg-white hover:bg-zinc-200 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-black transition-colors"
               >
                 <Rocket className="w-3.5 h-3.5" />
-                Deploy
+                <span>Deploy</span>
               </button>
             </>
           )}
         </div>
       </header>
 
-      {/* Split-Pane Studio Workspace */}
+      {/* Mobile & Tablet Pane Switcher Bar (Chat | Preview | Code) */}
+      <div className="lg:hidden shrink-0 grid grid-cols-3 gap-1 px-2.5 py-1.5 border-b border-zinc-800/90 bg-zinc-950">
+        {(
+          [
+            { id: 'chat', label: 'Chat', icon: MessageSquare },
+            { id: 'preview', label: 'Preview', icon: Eye },
+            { id: 'code', label: 'Code', icon: Code2 },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              setMobilePane(tab.id);
+              if (tab.id === 'preview' || tab.id === 'code') {
+                setActiveTab(tab.id);
+              }
+            }}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors ${
+              mobilePane === tab.id
+                ? 'bg-white text-black'
+                : 'text-zinc-400 hover:text-zinc-200 bg-zinc-900/60'
+            }`}
+          >
+            <tab.icon className="w-3.5 h-3.5" />
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Responsive Split-Pane Studio Workspace (Tabs on mobile/tablet, Split on Desktop) */}
       <main className="flex-1 min-h-0 flex">
-        <section className="w-[380px] lg:w-[420px] shrink-0 h-full">
+        <section
+          className={`${
+            mobilePane === 'chat' ? 'flex' : 'hidden'
+          } lg:flex flex-col w-full lg:w-[400px] xl:w-[420px] shrink-0 h-full`}
+        >
           <ChatPanel
             messages={messages}
             status={status}
@@ -497,12 +535,25 @@ export function StudioApp() {
           />
         </section>
 
-        <section className="flex-1 min-w-0 h-full">
+        <section
+          className={`${
+            mobilePane !== 'chat' ? 'flex' : 'hidden'
+          } lg:flex flex-col flex-1 min-w-0 h-full`}
+        >
           {!mounted ? (
             <div className="h-full flex items-center justify-center bg-black text-xs text-zinc-500">
               Loading workspace...
             </div>
-          ) : activeTab === 'preview' ? (
+          ) : (mobilePane === 'code' || activeTab === 'code') && mobilePane !== 'preview' ? (
+            <CodeWorkspace
+              files={files}
+              activeFile={activeFile}
+              onSelectFile={setActiveFile}
+              onChangeFile={(path, content) => {
+                setFiles((prev) => ({ ...prev, [path]: content }));
+              }}
+            />
+          ) : (
             <PreviewPane
               files={files}
               dependencies={dependencies}
@@ -516,15 +567,6 @@ export function StudioApp() {
               onStopCloudSandbox={handleStopCloudSandbox}
               onVerifyCloudBuild={handleVerifyCloudBuild}
               onFixError={handleFixError}
-            />
-          ) : (
-            <CodeWorkspace
-              files={files}
-              activeFile={activeFile}
-              onSelectFile={setActiveFile}
-              onChangeFile={(path, content) => {
-                setFiles((prev) => ({ ...prev, [path]: content }));
-              }}
             />
           )}
         </section>

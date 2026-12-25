@@ -175,15 +175,20 @@ export function SentientVoidSphere() {
         vRim = pow(1.0 - max(rn.z, 0.0), 2.1);
         vDisp = disp;
 
-        // Perspective projection sized large like Brutalist Void (~92% of viewport height)
+        // Perspective projection that adapts cleanly to portrait mobile, tablet, and widescreen desktop
         float aspect = uResolution.x / max(uResolution.y, 1.0);
-        float camDist = 2.85;
+        float camDist = aspect < 0.85 ? 3.35 : 2.85;
         vec3 viewPos = vec3(p.x, p.y, p.z - camDist);
-        float fov = 2.08;
+        float fov = aspect < 0.85 ? 2.15 : 2.08;
         float depth = max(-viewPos.z, 0.1);
 
         float scaleX = fov / max(aspect, 0.72);
         float scaleY = fov * min(aspect / 0.72, 1.0);
+        if (aspect < 1.0) {
+          // Keep sphere circular and nicely framed inside narrow phone screens
+          scaleX = fov;
+          scaleY = fov * aspect;
+        }
 
         vec2 ndc = vec2(
           (viewPos.x * scaleX) / depth,

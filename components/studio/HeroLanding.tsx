@@ -3,6 +3,7 @@
 import React, { useRef, useState } from 'react';
 import {
   ChevronDown,
+  Menu,
   Pencil,
   X,
 } from 'lucide-react';
@@ -58,6 +59,7 @@ export function HeroLanding({
   const [hint, setHint] = useState<string | null>(null);
   const [showManifesto, setShowManifesto] = useState(false);
   const [editingBrand, setEditingBrand] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -74,15 +76,23 @@ export function HeroLanding({
   };
 
   const scrollToAbout = () => {
+    setMobileMenuOpen(false);
     document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const scrollToConnections = () => {
+    setMobileMenuOpen(false);
     document.getElementById('connections')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const scrollToPipeline = () => {
+    setMobileMenuOpen(false);
     document.getElementById('pipeline')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const scrollToContact = () => {
+    setMobileMenuOpen(false);
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const scrollToTop = () => {
@@ -96,7 +106,7 @@ export function HeroLanding({
       <BrutalistCursor />
 
       {/* Section 1: Brutalist Void Sentient 3D Sphere Hero — All Web 4 Web Details Intact */}
-      <section className="relative min-h-screen w-full flex flex-col justify-between overflow-hidden bg-[#050505]">
+      <section className="relative min-h-dvh w-full flex flex-col justify-between overflow-hidden bg-[#050505]">
         {/* Full-Viewport Sentient 3D Displaced Wireframe Sphere */}
         <SentientVoidSphere />
 
@@ -106,8 +116,8 @@ export function HeroLanding({
           className="animate-brutalist-line absolute top-0 left-0 h-px bg-zinc-800/80 z-20"
         />
 
-        {/* Top Brutalist Void Header (exact 01 / 02 / 03 blue indices + status dot) */}
-        <header className="relative z-20 w-full px-6 sm:px-10 pt-5 pb-3 flex items-center justify-between font-mono text-[11px] tracking-[0.18em] uppercase">
+        {/* Top Brutalist Void Header (exact 01 / 02 / 03 blue indices + responsive mobile menu) */}
+        <header className="relative z-30 w-full px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 pb-3 flex items-center justify-between gap-2 font-mono text-[11px] tracking-[0.16em] uppercase">
           {/* Left: Editable Brand + Blue Void Square */}
           <div className="flex items-center gap-2.5">
             {editingBrand ? (
@@ -205,7 +215,7 @@ export function HeroLanding({
               </option>
             </select>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <a
                 href={BRAND.socials.instagram}
                 target="_blank"
@@ -246,21 +256,102 @@ export function HeroLanding({
                   <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
                 </svg>
               </a>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-label="Toggle navigation menu"
+                className="lg:hidden w-8 h-8 border border-zinc-700/90 bg-black/80 hover:border-blue-500 backdrop-blur flex items-center justify-center text-zinc-100 transition-all"
+              >
+                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              </button>
             </div>
           </div>
         </header>
 
-        {/* Main Brutalist Void Spatial Grid (Upper-Left Title, Center Initialize Prompt, Lower-Right Title) */}
-        <main className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-6 sm:px-10 py-6 grid grid-rows-[auto_1fr_auto] items-center">
+        {/* Mobile / Tablet Dropdown Navigation Menu */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden relative z-30 mx-4 mb-2 border border-zinc-800 bg-black/95 backdrop-blur-xl p-4 space-y-3 font-mono text-xs uppercase tracking-[0.16em]">
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={scrollToAbout}
+                className="border border-zinc-800 bg-zinc-950 px-3 py-2 text-left text-zinc-200 hover:border-blue-500"
+              >
+                <span className="text-blue-500 mr-1.5">01</span>About
+              </button>
+              <button
+                type="button"
+                onClick={scrollToConnections}
+                className="border border-zinc-800 bg-zinc-950 px-3 py-2 text-left text-zinc-200 hover:border-blue-500"
+              >
+                <span className="text-blue-500 mr-1.5">02</span>Globe
+              </button>
+              <button
+                type="button"
+                onClick={scrollToPipeline}
+                className="border border-zinc-800 bg-zinc-950 px-3 py-2 text-left text-zinc-200 hover:border-blue-500"
+              >
+                <span className="text-blue-500 mr-1.5">03</span>Pipeline
+              </button>
+              <button
+                type="button"
+                onClick={scrollToContact}
+                className="border border-zinc-800 bg-zinc-950 px-3 py-2 text-left text-zinc-200 hover:border-blue-500"
+              >
+                <span className="text-blue-500 mr-1.5">04</span>Contact
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenWorkspace();
+                }}
+                className="border border-blue-500/60 bg-blue-500/15 px-3 py-2 text-left text-white"
+              >
+                <span className="text-blue-400 mr-1.5">05</span>Studio
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setShowManifesto(true);
+                }}
+                className="border border-zinc-800 bg-zinc-950 px-3 py-2 text-left text-zinc-200 hover:border-blue-500"
+              >
+                <span className="text-blue-500 mr-1.5">06</span>Manifesto
+              </button>
+            </div>
+
+            <div className="pt-2 border-t border-zinc-800 flex items-center justify-between gap-2">
+              <span className="text-[10px] text-zinc-500">AI Model</span>
+              <select
+                value={model}
+                onChange={(e) => onChangeModel(e.target.value)}
+                aria-label="Gemini model mobile"
+                className="border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-[11px] font-mono tracking-normal text-zinc-200 focus:outline-none focus:border-blue-500"
+              >
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+                <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                <option value="gemini-flash-lite-latest">gemini-flash-lite-latest</option>
+                <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+              </select>
+            </div>
+          </div>
+        )}
+
+        {/* Main Brutalist Void Spatial Grid (Responsive across mobile, tablet, and desktop) */}
+        <main className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-10 py-4 sm:py-6 flex flex-col justify-between gap-6">
           {/* Upper-Left Editorial Serif Block */}
           <div
-            className="animate-synecdoche justify-self-start self-start pt-2 sm:pt-4 space-y-2"
+            className="animate-synecdoche self-start pt-1 sm:pt-3 space-y-1.5"
             style={{ animationDelay: '60ms' }}
           >
             <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-zinc-400">
               01 — AI WEB STUDIO
             </div>
-            <h1 className="font-serif text-5xl sm:text-7xl lg:text-[5.25rem] leading-[0.88] tracking-tight text-white uppercase">
+            <h1 className="font-serif text-4xl sm:text-6xl lg:text-[5.25rem] leading-[0.88] tracking-tight text-white uppercase">
               <span className="block">{brandName}</span>
               <span className="block italic text-zinc-200">BUILDER</span>
             </h1>
@@ -268,12 +359,12 @@ export function HeroLanding({
 
           {/* Dead-Center Floating Brutalist Prompt & INITIALIZE Action over the Sphere Core */}
           <div
-            className="animate-synecdoche justify-self-center w-full max-w-xl my-6 flex flex-col items-center text-center"
+            className="animate-synecdoche self-center w-full max-w-xl my-2 sm:my-4 flex flex-col items-center text-center"
             style={{ animationDelay: '180ms' }}
           >
             <form
               onSubmit={handleSubmit}
-              className="w-full flex flex-col sm:flex-row items-stretch border border-zinc-700/80 bg-black/65 hover:border-zinc-500 focus-within:border-blue-500 backdrop-blur-md transition-colors shadow-[0_0_40px_rgba(0,0,0,0.7)]"
+              className="w-full flex flex-col sm:flex-row items-stretch border border-zinc-700/80 bg-black/75 hover:border-zinc-500 focus-within:border-blue-500 backdrop-blur-md transition-colors shadow-[0_0_40px_rgba(0,0,0,0.7)]"
             >
               <input
                 ref={inputRef}
@@ -284,11 +375,11 @@ export function HeroLanding({
                   if (hint) setHint(null);
                 }}
                 placeholder="Describe the web app you want Web 4 Web to build..."
-                className="flex-1 bg-transparent px-4 py-3 font-mono text-xs sm:text-[13px] text-white placeholder:text-zinc-400 focus:outline-none"
+                className="flex-1 bg-transparent px-3.5 sm:px-4 py-3 font-mono text-xs sm:text-[13px] text-white placeholder:text-zinc-400 focus:outline-none"
               />
               <button
                 type="submit"
-                className="shrink-0 border-t sm:border-t-0 sm:border-l border-zinc-700/80 bg-white/10 hover:bg-blue-600 text-white font-mono text-[11px] font-semibold tracking-[0.22em] uppercase px-6 py-3 transition-colors"
+                className="shrink-0 border-t sm:border-t-0 sm:border-l border-zinc-700/80 bg-white/10 hover:bg-blue-600 active:bg-blue-600 text-white font-mono text-[11px] font-semibold tracking-[0.22em] uppercase px-6 py-3 transition-colors"
               >
                 INITIALIZE
               </button>
@@ -304,7 +395,7 @@ export function HeroLanding({
                   key={item.label}
                   type="button"
                   onClick={() => onSubmitPrompt(item.prompt)}
-                  className="border border-zinc-800/90 bg-black/60 hover:border-blue-500/70 hover:text-white backdrop-blur px-2.5 py-1 font-mono text-[10px] tracking-wider uppercase text-zinc-400 transition-colors"
+                  className="border border-zinc-800/90 bg-black/70 hover:border-blue-500/70 hover:text-white backdrop-blur px-2.5 py-1.5 font-mono text-[10px] tracking-wider uppercase text-zinc-300 transition-colors"
                 >
                   {item.label}
                 </button>
@@ -314,17 +405,17 @@ export function HeroLanding({
 
           {/* Lower-Right Editorial Serif Block + Original Details */}
           <div
-            className="animate-synecdoche justify-self-end self-end text-right space-y-2 max-w-md"
+            className="animate-synecdoche self-end text-right space-y-1.5 max-w-md"
             style={{ animationDelay: '280ms' }}
           >
-            <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-zinc-400">
+            <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-zinc-400">
               02 — {BRAND.slug.toUpperCase()} • {BRAND.author.toUpperCase()}
             </div>
-            <div className="font-serif text-4xl sm:text-6xl lg:text-[4.5rem] leading-[0.88] tracking-tight text-white uppercase">
+            <div className="font-serif text-3xl sm:text-5xl lg:text-[4.5rem] leading-[0.88] tracking-tight text-white uppercase">
               <span className="block">PROMPT TO</span>
               <span className="block italic text-zinc-200">PRODUCTION</span>
             </div>
-            <p className="font-mono text-[11px] text-zinc-400 leading-relaxed pt-1">
+            <p className="font-mono text-[10px] sm:text-[11px] text-zinc-400 leading-relaxed pt-1">
               Turn a single prompt into a live React &amp; Tailwind web app powered by Google
               Gemini with instant preview &amp; one-click Vercel deployment.
             </p>

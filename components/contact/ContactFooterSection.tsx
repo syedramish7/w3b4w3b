@@ -61,7 +61,7 @@ export function ContactFooterSection({
   return (
     <footer
       id={id}
-      className="relative w-full min-h-screen bg-[#070b14] text-zinc-100 border-t border-zinc-900 overflow-hidden flex flex-col justify-between selection:bg-sky-400/25 selection:text-sky-200"
+      className="relative w-full min-h-dvh bg-[#070b14] text-zinc-100 border-t border-zinc-900 overflow-hidden flex flex-col justify-between selection:bg-sky-400/25 selection:text-sky-200"
     >
       {/* Interactive Waves Background (v0 template ZRwgOSMcfCF) */}
       <InteractiveWavesBg theme={waveTheme} />
@@ -73,7 +73,7 @@ export function ContactFooterSection({
       />
 
       {/* Main Contact & DM Content */}
-      <div className="relative z-10 max-w-6xl w-full mx-auto px-5 pt-20 sm:pt-24 pb-12 space-y-12">
+      <div className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-10 space-y-8 sm:space-y-12">
         {/* Heading + Interactive Waves Preset Switcher */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
@@ -335,7 +335,7 @@ export function ContactFooterSection({
         <div className="max-w-6xl mx-auto">
           <div
             aria-hidden="true"
-            className="select-none text-center font-serif italic font-normal leading-[0.82] tracking-tight text-[17vw] sm:text-[13vw] lg:text-[10.5rem] bg-gradient-to-b from-white/30 via-white/12 to-transparent bg-clip-text text-transparent pb-4"
+            className="select-none text-center font-serif italic font-normal leading-[0.85] tracking-tight text-[15vw] sm:text-[13vw] lg:text-[10.5rem] bg-gradient-to-b from-white/30 via-white/12 to-transparent bg-clip-text text-transparent pb-3 overflow-hidden"
           >
             WEB 4 WEB
           </div>

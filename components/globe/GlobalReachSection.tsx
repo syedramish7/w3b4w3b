@@ -16,9 +16,9 @@ export function GlobalReachSection({ id = 'connections', onScrollToTop }: Global
   return (
     <section
       id={id}
-      className="relative w-full min-h-screen bg-black text-zinc-100 border-t border-zinc-900 flex items-center selection:bg-amber-400/20 selection:text-amber-200"
+      className="relative w-full min-h-dvh bg-black text-zinc-100 border-t border-zinc-900 overflow-x-clip flex items-center selection:bg-amber-400/20 selection:text-amber-200"
     >
-      <div className="max-w-6xl w-full mx-auto px-5 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left: Copy + Interactive Country Hubs */}
         <div className="lg:col-span-5 space-y-6 order-2 lg:order-1">
           <div className="space-y-3">

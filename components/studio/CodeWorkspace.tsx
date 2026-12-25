@@ -30,9 +30,10 @@ export function CodeWorkspace({
   const currentPath = files[activeFile] !== undefined ? activeFile : filePaths[0] || '/App.tsx';
 
   return (
-    <div className="flex h-full bg-zinc-950">
-      <aside className="w-52 shrink-0 border-r border-zinc-800 bg-zinc-950/90 overflow-y-auto p-2 space-y-0.5">
-        <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+    <div className="flex flex-col md:flex-row h-full bg-zinc-950">
+      {/* Horizontal scrollable file strip on mobile; sidebar on tablet/desktop */}
+      <aside className="md:w-52 shrink-0 border-b md:border-b-0 md:border-r border-zinc-800 bg-zinc-950/90 overflow-x-auto md:overflow-y-auto p-2 flex md:flex-col gap-1 md:space-y-0.5">
+        <div className="hidden md:block px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
           Files ({filePaths.length})
         </div>
         {filePaths.map((path) => {
@@ -42,7 +43,7 @@ export function CodeWorkspace({
               key={path}
               type="button"
               onClick={() => onSelectFile(path)}
-              className={`w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-mono truncate transition-colors ${
+              className={`shrink-0 md:w-full flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-mono transition-colors ${
                 isActive
                   ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
                   : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 border border-transparent'
@@ -55,8 +56,8 @@ export function CodeWorkspace({
         })}
       </aside>
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <div className="px-3 py-1.5 border-b border-zinc-800 bg-zinc-900/60 text-xs font-mono text-zinc-300">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col">
+        <div className="px-3 py-1.5 border-b border-zinc-800 bg-zinc-900/60 text-xs font-mono text-zinc-300 truncate">
           {currentPath}
         </div>
         <div className="flex-1 min-h-0">

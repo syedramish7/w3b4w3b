@@ -333,7 +333,7 @@ export function WireframeGlobe({ focusedHub }: WireframeGlobeProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[430px] sm:h-[520px] lg:h-[560px] rounded-2xl border border-zinc-900 bg-black overflow-hidden select-none"
+      className="relative w-full h-[340px] sm:h-[480px] lg:h-[560px] rounded-2xl border border-zinc-900 bg-black overflow-hidden select-none"
     >
       <canvas
         ref={canvasRef}
@@ -341,12 +341,12 @@ export function WireframeGlobe({ focusedHub }: WireframeGlobeProps) {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="block w-full h-full cursor-grab active:cursor-grabbing touch-none"
+        className="block w-full h-full cursor-grab active:cursor-grabbing touch-pan-y"
       />
 
       {/* Exact v0 Wireframe Globe bottom-left subtle pill */}
-      <div className="pointer-events-none absolute bottom-3.5 left-3.5 rounded-md border border-zinc-800/90 bg-zinc-950/85 backdrop-blur px-2.5 py-1 text-[11px] font-mono text-zinc-400">
-        Drag to rotate • Click a country to focus
+      <div className="pointer-events-none absolute top-3 left-3 sm:top-auto sm:bottom-3.5 sm:left-3.5 rounded-md border border-zinc-800/90 bg-zinc-950/85 backdrop-blur px-2.5 py-1 text-[10px] sm:text-[11px] font-mono text-zinc-400">
+        Drag to rotate • Tap a country
       </div>
 
       {/* Bottom-right Zoom & Rotation Controls */}

@@ -145,9 +145,9 @@ export function PreviewPane({
 
   return (
     <div className="flex flex-col h-full bg-black">
-      <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-zinc-800/90 bg-zinc-950">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 border-b border-zinc-800/90 bg-zinc-950">
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-0.5 rounded-lg bg-zinc-900 p-0.5 border border-zinc-800">
+          <div className="hidden md:flex items-center gap-0.5 rounded-lg bg-zinc-900 p-0.5 border border-zinc-800">
             {(
               [
                 { id: 'desktop', icon: Monitor, label: 'Desktop' },

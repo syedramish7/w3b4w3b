@@ -237,19 +237,19 @@ export function ParticlePortrait({
     <div className="relative flex flex-col items-center justify-center w-full h-full">
       <div
         ref={containerRef}
-        className="relative w-full h-[440px] sm:h-[540px] lg:h-[620px] flex items-center justify-center overflow-hidden rounded-2xl border border-zinc-900 bg-black"
+        className="relative w-full h-[330px] sm:h-[480px] lg:h-[600px] flex items-center justify-center overflow-hidden rounded-2xl border border-zinc-900 bg-black"
       >
         <canvas
           ref={canvasRef}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
           onClick={handleClick}
-          className="block w-full h-full cursor-crosshair touch-none"
+          className="block w-full h-full cursor-crosshair touch-pan-y"
         />
 
         {/* Subtle interactive badge */}
-        <div className="pointer-events-none absolute top-3.5 left-3.5 rounded-full border border-zinc-800/90 bg-black/70 backdrop-blur px-3 py-1 text-[11px] font-mono text-zinc-400">
-          Hover or click • {particleCount.toLocaleString()} particles
+        <div className="pointer-events-none absolute top-3 left-3 rounded-full border border-zinc-800/90 bg-black/75 backdrop-blur px-2.5 py-1 text-[10px] sm:text-[11px] font-mono text-zinc-400">
+          Tap or hover • {particleCount.toLocaleString()} dots
         </div>
 
         {/* Interactive Controls */}
