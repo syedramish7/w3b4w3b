@@ -86,9 +86,18 @@ export function InteractiveWavesBg({ theme }: InteractiveWavesBgProps) {
     if (!ctx) return;
 
     let animId = 0;
+    let isVisible = false;
     let width = 0;
     let height = 0;
     let lines: WavePoint[][] = [];
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(canvas);
 
     const mouse = {
       x: -9999,
@@ -171,6 +180,8 @@ export function InteractiveWavesBg({ theme }: InteractiveWavesBgProps) {
       Math.cos(x * 0.65 - y * 1.25) * 0.4;
 
     const tick = (time: number) => {
+      animId = requestAnimationFrame(tick);
+      if (!isVisible) return;
       const cfg = WAVE_PRESETS[themeRef.current];
 
       // Smooth cursor inertia
@@ -248,13 +259,12 @@ export function InteractiveWavesBg({ theme }: InteractiveWavesBgProps) {
         }
         ctx.stroke();
       }
-
-      animId = requestAnimationFrame(tick);
     };
 
     animId = requestAnimationFrame(tick);
 
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', buildGrid);
       window.removeEventListener('pointermove', onPointerMove);

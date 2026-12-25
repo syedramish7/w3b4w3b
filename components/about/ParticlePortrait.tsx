@@ -41,6 +41,15 @@ export function ParticlePortrait({
 
     let cancelled = false;
     let animId = 0;
+    let isVisible = false;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(container);
 
     const buildParticles = (img: HTMLImageElement) => {
       if (cancelled) return;
@@ -127,6 +136,8 @@ export function ParticlePortrait({
     const ctx = canvas.getContext('2d');
     const render = () => {
       if (cancelled || !ctx) return;
+      animId = requestAnimationFrame(render);
+      if (!isVisible) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#000000';
@@ -171,13 +182,13 @@ export function ParticlePortrait({
       }
 
       ctx.globalAlpha = 1;
-      animId = requestAnimationFrame(render);
     };
 
     animId = requestAnimationFrame(render);
 
     return () => {
       cancelled = true;
+      observer.disconnect();
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
     };

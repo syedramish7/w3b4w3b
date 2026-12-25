@@ -114,8 +114,17 @@ export function WireframeGlobe({ focusedHub }: WireframeGlobeProps) {
     if (!canvas || !container) return;
 
     let animId = 0;
+    let isVisible = false;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(container);
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -133,6 +142,8 @@ export function WireframeGlobe({ focusedHub }: WireframeGlobeProps) {
     const startTime = performance.now();
 
     const render = (now: number) => {
+      animId = requestAnimationFrame(render);
+      if (!isVisible) return;
       const elapsed = (now - startTime) * 0.001;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = canvas.width / dpr;
@@ -294,13 +305,12 @@ export function WireframeGlobe({ focusedHub }: WireframeGlobeProps) {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
       ctx.lineWidth = 1.35;
       ctx.stroke();
-
-      animId = requestAnimationFrame(render);
     };
 
     animId = requestAnimationFrame(render);
 
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
     };

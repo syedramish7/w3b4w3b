@@ -1,36 +1,52 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 /**
  * Interactive WebGL Viscous Liquid Shader (Oddity.004-inspired):
- * Glossy black liquid oil surface with real-time thin-film iridescence
- * and interactive mouse/pointer wake trails.
+ * Hardened for mobile GPUs:
+ * - mediump float precision for universal Adreno/Mali/iOS compatibility
+ * - alpha: true + webglcontextlost handler so it NEVER renders a white crashed canvas
+ * - IntersectionObserver pauses WebGL when scrolled off-screen
+ * - Graceful dark iridescent oil-slick CSS fallback if WebGL is unavailable/lost
  */
 export function ViscousLiquidBg() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [useCssFallback, setUseCssFallback] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const gl = canvas.getContext('webgl', {
-      antialias: true,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
-    if (!gl) return;
-
     let animId = 0;
+    let isVisible = false;
 
-    // Ring buffer of recent mouse trail points (x, y, energy, age)
-    const TRAIL_COUNT = 12;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0.01 }
+    );
+    observer.observe(canvas);
+
+    const gl = canvas.getContext('webgl', {
+      antialias: false,
+      alpha: true,
+      powerPreference: 'default',
+    });
+    if (!gl) {
+      queueMicrotask(() => setUseCssFallback(true));
+      return () => observer.disconnect();
+    }
+
+    const TRAIL_COUNT = 10;
     const trail = new Float32Array(TRAIL_COUNT * 4);
     let trailHead = 0;
     let lastPos: { x: number; y: number } | null = null;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const isSmall = window.innerWidth < 768;
+      const dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.0 : 1.5);
       const w = canvas.clientWidth || window.innerWidth;
       const h = canvas.clientHeight || window.innerHeight;
       canvas.width = Math.floor(w * dpr);
@@ -41,6 +57,7 @@ export function ViscousLiquidBg() {
     window.addEventListener('resize', resize);
 
     const handlePointerMove = (e: PointerEvent) => {
+      if (!isVisible) return;
       const rect = canvas.getBoundingClientRect();
       if (
         e.clientX < rect.left ||
@@ -52,9 +69,7 @@ export function ViscousLiquidBg() {
       }
       const nx = (e.clientX - rect.left) / Math.max(rect.width, 1);
       const ny = 1.0 - (e.clientY - rect.top) / Math.max(rect.height, 1);
-      const speed = lastPos
-        ? Math.hypot(nx - lastPos.x, ny - lastPos.y)
-        : 0.015;
+      const speed = lastPos ? Math.hypot(nx - lastPos.x, ny - lastPos.y) : 0.015;
       lastPos = { x: nx, y: ny };
 
       const energy = Math.min(1.8, 0.35 + speed * 14.0);
@@ -62,7 +77,7 @@ export function ViscousLiquidBg() {
       trail[idx] = nx;
       trail[idx + 1] = ny;
       trail[idx + 2] = energy;
-      trail[idx + 3] = 0.0; // age
+      trail[idx + 3] = 0.0;
       trailHead = (trailHead + 1) % TRAIL_COUNT;
     };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -77,13 +92,12 @@ export function ViscousLiquidBg() {
     `;
 
     const fragmentSrc = `
-      precision highp float;
+      precision mediump float;
       varying vec2 vUv;
       uniform float uTime;
       uniform vec2 uResolution;
-      uniform vec4 uTrail[12];
+      uniform vec4 uTrail[10];
 
-      // Smooth 2D value noise & FBM for thick viscous oil ripples
       float hash(vec2 p) {
         p = fract(p * vec2(123.34, 456.21));
         p += dot(p, p + 45.32);
@@ -113,11 +127,8 @@ export function ViscousLiquidBg() {
         return val;
       }
 
-      // Compute heightfield of viscous black oil + cursor furrows
       float heightField(vec2 uv, float aspect, float t) {
         vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 2.4;
-
-        // Domain-warped slow viscous oil currents
         vec2 q = vec2(
           fbm(p + vec2(t * 0.08, -t * 0.05)),
           fbm(p + vec2(5.2 - t * 0.06, 1.3 + t * 0.07))
@@ -128,8 +139,7 @@ export function ViscousLiquidBg() {
         );
         float h = fbm(p + 2.2 * r) * 1.15;
 
-        // Interactive cursor viscous furrow wakes
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 10; i++) {
           vec4 tr = uTrail[i];
           if (tr.z > 0.01) {
             vec2 d = vec2((uv.x - tr.x) * aspect, uv.y - tr.y);
@@ -143,7 +153,6 @@ export function ViscousLiquidBg() {
         return h;
       }
 
-      // Thin-film interference iridescence palette (oil slick over obsidian)
       vec3 thinFilmColor(float opd) {
         return 0.5 + 0.5 * cos(6.28318 * (opd + vec3(0.00, 0.33, 0.67)));
       }
@@ -151,32 +160,27 @@ export function ViscousLiquidBg() {
       void main() {
         float aspect = uResolution.x / max(uResolution.y, 1.0);
         float t = uTime;
-        float eps = 0.0045;
+        float eps = 0.005;
 
         float hC = heightField(vUv, aspect, t);
         float hX = heightField(vUv + vec2(eps, 0.0), aspect, t);
         float hY = heightField(vUv + vec2(0.0, eps), aspect, t);
 
-        // Surface normal from height gradient
         vec3 normal = normalize(vec3((hC - hX) * 5.2, (hC - hY) * 5.2, 0.18));
         vec3 viewDir = vec3(0.0, 0.0, 1.0);
 
-        // Dual key & rim lights for wet specular highlights
         vec3 light1 = normalize(vec3(-0.45, 0.65, 0.72));
         vec3 light2 = normalize(vec3(0.60, -0.35, 0.68));
 
-        float spec1 = pow(max(dot(reflect(-light1, normal), viewDir), 0.0), 42.0);
-        float spec2 = pow(max(dot(reflect(-light2, normal), viewDir), 0.0), 26.0);
+        float spec1 = pow(max(dot(reflect(-light1, normal), viewDir), 0.0), 38.0);
+        float spec2 = pow(max(dot(reflect(-light2, normal), viewDir), 0.0), 24.0);
 
-        // Fresnel grazing factor drives iridescent oil sheen
         float ndotv = clamp(dot(normal, viewDir), 0.0, 1.0);
         float fresnel = pow(1.0 - ndotv, 2.4);
 
-        // Optical path difference varies with thickness & view angle
         float filmPhase = hC * 1.65 + fresnel * 1.15 + t * 0.04;
         vec3 irid = thinFilmColor(filmPhase);
 
-        // Deep glossy obsidian base + thin-film iridescent highlights on ridges & ripples
         vec3 baseOil = vec3(0.012, 0.013, 0.018);
         float sheenMask = smoothstep(0.08, 0.85, fresnel + spec1 * 0.75 + spec2 * 0.45);
         vec3 color = baseOil;
@@ -184,7 +188,6 @@ export function ViscousLiquidBg() {
         color += mix(vec3(1.0), irid, 0.45) * spec1 * 0.95;
         color += mix(vec3(0.65, 0.88, 1.0), irid, 0.6) * spec2 * 0.55;
 
-        // Soft edge vignette so top/bottom section transitions melt into #000000
         float edgeY = smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
         color *= mix(0.25, 1.0, edgeY);
 
@@ -206,13 +209,28 @@ export function ViscousLiquidBg() {
 
     const vs = compile(gl.VERTEX_SHADER, vertexSrc);
     const fs = compile(gl.FRAGMENT_SHADER, fragmentSrc);
-    if (!vs || !fs) return;
+    const prog = vs && fs ? gl.createProgram() : null;
+    if (!vs || !fs || !prog) {
+      queueMicrotask(() => setUseCssFallback(true));
+      return () => {
+        observer.disconnect();
+        window.removeEventListener('resize', resize);
+        window.removeEventListener('pointermove', handlePointerMove);
+      };
+    }
 
-    const prog = gl.createProgram();
-    if (!prog) return;
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      queueMicrotask(() => setUseCssFallback(true));
+      return () => {
+        observer.disconnect();
+        window.removeEventListener('resize', resize);
+        window.removeEventListener('pointermove', handlePointerMove);
+      };
+    }
+
     gl.useProgram(prog);
 
     const quad = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
@@ -228,15 +246,26 @@ export function ViscousLiquidBg() {
     const uResolution = gl.getUniformLocation(prog, 'uResolution');
     const uTrail = gl.getUniformLocation(prog, 'uTrail');
 
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(animId);
+      setUseCssFallback(true);
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost, false);
+
     const start = performance.now();
     let prev = start;
 
     const render = (now: number) => {
+      animId = requestAnimationFrame(render);
+      if (!isVisible) {
+        prev = now;
+        return;
+      }
       const dt = Math.min(0.05, (now - prev) * 0.001);
       prev = now;
       const elapsed = (now - start) * 0.001;
 
-      // Decay cursor oil wakes smoothly over time
       for (let i = 0; i < TRAIL_COUNT; i++) {
         const idx = i * 4;
         if (trail[idx + 2] > 0.001) {
@@ -251,16 +280,16 @@ export function ViscousLiquidBg() {
       gl.uniform2f(uResolution, canvas.width, canvas.height);
       gl.uniform4fv(uTrail, trail);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-      animId = requestAnimationFrame(render);
     };
 
     animId = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animId);
+      observer.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
       gl.deleteShader(vs);
@@ -268,11 +297,20 @@ export function ViscousLiquidBg() {
     };
   }, []);
 
+  if (useCssFallback) {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full bg-[radial-gradient(ellipse_at_25%_30%,rgba(34,211,238,0.16),transparent_55%),radial-gradient(ellipse_at_75%_65%,rgba(217,70,239,0.14),transparent_55%),radial-gradient(ellipse_at_50%_50%,#090a10,#000000)]"
+      />
+    );
+  }
+
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
+      className="pointer-events-none absolute inset-0 h-full w-full bg-black"
     />
   );
 }
